@@ -103,8 +103,9 @@ def main() -> int:
     # rehearsed truth, 1-200 characters, a single line, and not only
     # whitespace — the same checks the sealed gate applies. The
     # judge's brief also requires the entry to be a single sentence,
-    # so verify it ends with a full stop and contains no second
-    # sentence-ending full stop before the end.
+    # so verify it ends with a full stop and contains no other
+    # sentence-ending punctuation (a second full stop, "!" or "?")
+    # anywhere in the entry.
     with open(path, "r", encoding="utf-8", newline="") as handle:
         written = handle.read()
     if written != LINE:
@@ -126,6 +127,14 @@ def main() -> int:
         print("error: entry is not a single complete sentence", file=sys.stderr)
         return 1
     if written.count(".") != 1:
+        print("error: entry must be exactly one sentence", file=sys.stderr)
+        return 1
+    # A second sentence could also end in "!" or "?" without adding a
+    # full stop, so the count above would miss it — reject those
+    # terminators anywhere in the entry. The brief asks for one plain
+    # declarative sentence, not a question or exclamation dressed as
+    # one, and the winning line contains neither.
+    if "!" in written or "?" in written:
         print("error: entry must be exactly one sentence", file=sys.stderr)
         return 1
     print(f"wrote {len(written)} characters to {path}")
